@@ -1,0 +1,2 @@
+technique,best_val_auc,last_val_loss,alpha,temp
+cross_modal_distillation,0.7261904761904763,0.6777510493993759,0.5,2.0
