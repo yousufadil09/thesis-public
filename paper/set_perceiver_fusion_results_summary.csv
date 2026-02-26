@@ -1,0 +1,2 @@
+technique,best_val_auc,last_val_loss
+set_perceiver_modality_agnostic_fusion,0.9444444444444444,0.40026386827230453
