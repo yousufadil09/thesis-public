@@ -1,0 +1,2 @@
+technique,best_val_auc,last_val_loss,impute_w
+generative_imputation,0.40476190476190477,0.027163461898453534,0.1
