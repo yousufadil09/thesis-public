@@ -1,0 +1,2 @@
+technique,epochs,max_train,max_val,best_val_auc,last_val_loss
+modality_dropout,1,64,64,0.7698412698412699,0.026429862598888576
