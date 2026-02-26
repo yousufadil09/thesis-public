@@ -39,8 +39,23 @@ class Transformer(nn.Module):
         self.embeddings = Embeddings(config, img_size=img_size)
         self.encoder = Encoder(config, vis)
 
-    def forward(self, input_ids, cc=None, lab=None, sex=None, age=None):
+    def forward(self, input_ids, cc=None, lab=None, sex=None, age=None, mask_I=None, mask_T=None):
         embedding_output, cc, lab, sex, age = self.embeddings(input_ids, cc, lab, sex, age)
+
+        # Optional modality masks for robustness experiments.
+        # mask_I and mask_T are expected as broadcastable tensors, e.g. [B, 1, H].
+        if mask_I is not None:
+            # Keep CLS token intact; apply masking to patch tokens only.
+            embedding_output = torch.cat(
+                (embedding_output[:, :1, :], embedding_output[:, 1:, :] * mask_I), dim=1
+            )
+
+        if mask_T is not None:
+            cc = cc * mask_T
+            lab = lab * mask_T
+            sex = sex * mask_T
+            age = age * mask_T
+
         text = torch.cat((cc, lab, sex, age), 1)
         encoded, attn_weights = self.encoder(embedding_output, text)
         return encoded, attn_weights
@@ -56,8 +71,8 @@ class IRENE(nn.Module):
         self.transformer = Transformer(config, img_size, vis)
         self.head = Linear(config.hidden_size, num_classes)
 
-    def forward(self, x, cc=None, lab=None, sex=None, age=None, labels=None):
-        x, attn_weights = self.transformer(x, cc, lab, sex, age)
+    def forward(self, x, cc=None, lab=None, sex=None, age=None, labels=None, mask_I=None, mask_T=None):
+        x, attn_weights = self.transformer(x, cc, lab, sex, age, mask_I=mask_I, mask_T=mask_T)
         logits = self.head(torch.mean(x, dim=1))
 
         if labels is not None:
