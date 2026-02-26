@@ -10,6 +10,7 @@ from torch.utils.data import Dataset, DataLoader
 from torchvision import transforms
 from tqdm import tqdm
 from torch.cuda.amp import autocast, GradScaler
+from sklearn.metrics import roc_auc_score
 
 from models.modeling_irene import IRENE, CONFIGS
 from masked_modality import IRENE_MaskedModality
@@ -62,6 +63,56 @@ class Category1Dataset(Dataset):
         return img, label, cc, lab, demo
 
 
+def compute_auroc(y_true, y_prob):
+    y_true = y_true.cpu().numpy()
+    y_prob = y_prob.cpu().numpy()
+    n_classes = y_true.shape[1]
+    aucs = []
+    for i in range(n_classes):
+        col = y_true[:, i]
+        if len(np.unique(col)) < 2:
+            continue
+        aucs.append(roc_auc_score(col, y_prob[:, i]))
+    if not aucs:
+        return float('nan')
+    return float(np.mean(aucs))
+
+
+@torch.no_grad()
+def evaluate(model, loader, device, use_amp=False, drop_struct=False):
+    model.eval()
+    criterion = nn.BCEWithLogitsLoss()
+    losses = []
+    all_gt, all_pr = [], []
+
+    for imgs, labels, cc, lab, demo in loader:
+        imgs = imgs.to(device)
+        labels = labels.to(device)
+        cc = cc.to(device)
+        lab = lab.to(device)
+        demo = demo.to(device)
+
+        if drop_struct:
+            age, sex, lab_input = None, None, None
+        else:
+            age = demo[:, 0].view(-1, 1, 1)
+            sex = demo[:, 1].view(-1, 1, 1)
+            lab_input = lab.view(-1, 92, 1)
+
+        with autocast(enabled=use_amp):
+            logits, _, _ = model(imgs, cc, lab_input, sex, age)
+            loss = criterion(logits, labels)
+            probs = torch.sigmoid(logits)
+
+        losses.append(loss.item())
+        all_gt.append(labels.detach())
+        all_pr.append(probs.detach())
+
+    gt = torch.cat(all_gt, dim=0)
+    pr = torch.cat(all_pr, dim=0)
+    return float(np.mean(losses)), compute_auroc(gt, pr)
+
+
 def train(args):
     torch.manual_seed(args.seed)
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
@@ -95,6 +146,13 @@ def train(args):
 
     dataloader = DataLoader(dataset, batch_size=args.batch_size, shuffle=True, num_workers=args.num_workers)
 
+    val_loader = None
+    if args.val_pkl_file and args.val_img_dir:
+        val_dataset = Category1Dataset(args.val_pkl_file, args.val_img_dir, train_transforms)
+        if args.max_val_samples is not None:
+            val_dataset.keys = val_dataset.keys[:args.max_val_samples]
+        val_loader = DataLoader(val_dataset, batch_size=args.batch_size, shuffle=False, num_workers=args.num_workers)
+
     print(f"Starting training for {args.epochs} epochs...")
     print('--- Active Modalities ---')
     print(' [x] Image (224x224)')
@@ -106,6 +164,8 @@ def train(args):
     print('-------------------------')
 
     optimizer.zero_grad(set_to_none=True)
+
+    metrics_rows = []
 
     for epoch in range(args.epochs):
         model.train()
@@ -153,7 +213,12 @@ def train(args):
             pbar.set_postfix({'loss': running_loss / (i + 1)})
 
         epoch_loss = running_loss / max(1, len(dataloader))
-        print(f"Epoch {epoch + 1} finished. Avg Loss: {epoch_loss:.4f}")
+        if val_loader is not None:
+            val_loss, val_auc = evaluate(model, val_loader, device, use_amp=use_amp, drop_struct=args.drop_struct)
+            print(f"Epoch {epoch + 1} finished. train_loss={epoch_loss:.4f} val_loss={val_loss:.4f} val_auc={val_auc:.4f}")
+        else:
+            val_loss, val_auc = float('nan'), float('nan')
+            print(f"Epoch {epoch + 1} finished. Avg Loss: {epoch_loss:.4f}")
 
         save_path = os.path.join(args.save_dir, f"irene_masked_epoch_{epoch + 1}.pth")
         torch.save({
@@ -161,8 +226,28 @@ def train(args):
             'masking_module_state_dict': masking_module.state_dict(),
             'optimizer_state_dict': optimizer.state_dict(),
             'epoch': epoch,
+            'train_loss': epoch_loss,
+            'val_loss': val_loss,
+            'val_auc': val_auc,
         }, save_path)
         print(f"Saved checkpoint to {save_path}")
+
+        metrics_rows.append({
+            'epoch': epoch + 1,
+            'train_loss': epoch_loss,
+            'val_loss': val_loss,
+            'val_auc': val_auc,
+            'mask_prob': mask_prob,
+        })
+
+    if metrics_rows:
+        import csv
+        metrics_path = os.path.join(args.save_dir, 'metrics.csv')
+        with open(metrics_path, 'w', newline='') as f:
+            writer = csv.DictWriter(f, fieldnames=['epoch', 'train_loss', 'val_loss', 'val_auc', 'mask_prob'])
+            writer.writeheader()
+            writer.writerows(metrics_rows)
+        print(f"Saved metrics to {metrics_path}")
 
 
 if __name__ == '__main__':
@@ -183,6 +268,9 @@ if __name__ == '__main__':
     parser.add_argument('--num_workers', type=int, default=4)
     parser.add_argument('--amp', action='store_true', help='Enable mixed precision on CUDA')
     parser.add_argument('--max_samples', type=int, default=None, help='Optional cap for quick smoke runs')
+    parser.add_argument('--val_pkl_file', type=str, default=None, help='Optional validation pickle file')
+    parser.add_argument('--val_img_dir', type=str, default=None, help='Optional validation image directory')
+    parser.add_argument('--max_val_samples', type=int, default=None, help='Optional cap for quick val runs')
     args = parser.parse_args()
 
     os.makedirs(args.save_dir, exist_ok=True)

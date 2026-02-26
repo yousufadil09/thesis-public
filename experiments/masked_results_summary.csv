@@ -1,0 +1,5 @@
+run_name,dataset,epochs,train_loss,val_loss,val_auc,mask_prob,metrics_csv
+vqarad_run1,vqa-rad,1,0.07717670325840277,0.03937250497536017,0.8364485030323117,0.3,IRENE/experiments/masked_runs/vqarad_run1/metrics.csv
+pathvqa_run1,path-vqa,1,0.08040458936989307,0.10010553454980255,0.39387259111320083,0.3,IRENE/experiments/masked_runs/pathvqa_run1/metrics.csv
+mimic_run1,mimic-cxr-dataset,1,0.3078726470425747,0.31490536239332784,0.4977732013401276,0.3,IRENE/experiments/masked_runs/mimic_run1/metrics.csv
+rexgradient_run1,ReXGradient-160K,1,0.342151771068573,0.23097024826767915,0.7300927943831335,0.3,IRENE/experiments/masked_runs/rexgradient_run1/metrics.csv

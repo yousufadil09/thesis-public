@@ -11,3 +11,4 @@ IRENE/data/
 IRENE/experiments/
 experiments/*
 !experiments/results_summary.csv
+!experiments/masked_results_summary.csv
