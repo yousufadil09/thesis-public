@@ -198,3 +198,17 @@ Runs executed one-by-one on GPU to avoid overload.
 | rexgradient | 0.42041562722981435 | 0.4566398076713085 | `experiments/rerun_mm-set-perceiver-fusion_rexgradient` |
 
 Raw CSV: `experiments/rerun_mm-set-perceiver-fusion_all_datasets.csv`
+
+## 13) Full-scale sequential experiments (all datasets, one-by-one GPU queue)
+
+- Approach used on this branch: **Set/Perceiver modality-agnostic fusion**
+- Training plan: **10 epochs**, full train/val splits (no sample caps), sequential GPU runs
+
+| Dataset | Best Val AUROC | Last Val Loss | Run Dir |
+|---|---:|---:|---|
+| vqarad | 0.5260581110704089 | 0.03971248777473674 | `experiments/fullscale_mm-set-perceiver-fusion_vqarad` |
+| pathvqa | 0.6414159512088526 | 0.09530509745702148 | `experiments/fullscale_mm-set-perceiver-fusion_pathvqa` |
+| mimic | 0.6785525465606848 | 0.2417127119745323 | `experiments/fullscale_mm-set-perceiver-fusion_mimic` |
+| rexgradient | 0.79668926203707 | 0.2124864393454826 | `experiments/fullscale_mm-set-perceiver-fusion_rexgradient` |
+
+Raw CSV: `experiments/fullscale_mm-set-perceiver-fusion_all_datasets.csv`
