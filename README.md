@@ -185,3 +185,35 @@ If needed, we can next add:
 - evaluation script for test split
 - experiment registry (CSV/JSONL)
 - optional Weights & Biases logging
+
+## 12) Sequential Re-run (All Datasets, 1-epoch quick benchmark)
+
+Runs executed one-by-one on GPU to avoid overload.
+
+| Dataset | Best Val AUROC | Last Val Loss | Run Dir |
+|---|---:|---:|---|
+| vqarad | 0.8460526204385742 | 0.047180364053929225 | `experiments/rerun_mm-modality-dropout_vqarad` |
+| pathvqa | 0.4840380496518321 | 0.1050416020443663 | `experiments/rerun_mm-modality-dropout_pathvqa` |
+| mimic | 0.4719631128028747 | 0.3125756271183491 | `experiments/rerun_mm-modality-dropout_mimic` |
+| rexgradient | 0.5648563352564419 | 0.4113319758325815 | `experiments/rerun_mm-modality-dropout_rexgradient` |
+
+Raw CSV: `experiments/rerun_mm-modality-dropout_all_datasets.csv`
+
+### Modality importance ablation (drop impact)
+
+| Dataset | Config | Best Val AUROC | Last Val Loss |
+|---|---|---:|---:|
+| vqarad | no_dropout | 0.8450377472977167 | 0.047583507373929024 |
+| vqarad | drop30_text_image | 0.8460526204385742 | 0.047180364053929225 |
+| vqarad | drop30_all_modalities | 0.26320970564163354 | 0.048195394163485616 |
+| pathvqa | no_dropout | 0.47633198476507016 | 0.10518918698653579 |
+| pathvqa | drop30_text_image | 0.4840380496518321 | 0.1050416020443663 |
+| pathvqa | drop30_all_modalities | 0.5082130928424786 | 0.10567486321087927 |
+| mimic | no_dropout | 0.4815149153552744 | 0.31353112030774355 |
+| mimic | drop30_text_image | 0.4719631128028747 | 0.3125756271183491 |
+| mimic | drop30_all_modalities | 0.4777862797380082 | 0.3113235328346491 |
+| rexgradient | no_dropout | 0.5977424349937638 | 0.41327388025820255 |
+| rexgradient | drop30_text_image | 0.5648563352564419 | 0.4113319758325815 |
+| rexgradient | drop30_all_modalities | 0.5869129747841887 | 0.4133431017398834 |
+
+Configs: `no_dropout`, `drop30_text_image`, `drop30_all_modalities` (includes structured modality drop).
