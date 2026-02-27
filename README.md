@@ -185,3 +185,8 @@ If needed, we can next add:
 - evaluation script for test split
 - experiment registry (CSV/JSONL)
 - optional Weights & Biases logging
+
+## 12) Cross-branch sequential rerun status
+
+Comprehensive one-by-one GPU reruns for approach branches are tracked in:
+- `experiments/rerun_all_branches_all_datasets.csv`
