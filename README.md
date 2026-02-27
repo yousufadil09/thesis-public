@@ -185,3 +185,16 @@ If needed, we can next add:
 - evaluation script for test split
 - experiment registry (CSV/JSONL)
 - optional Weights & Biases logging
+
+## 12) Sequential Re-run (All Datasets, 1-epoch quick benchmark)
+
+Runs executed one-by-one on GPU to avoid overload.
+
+| Dataset | Best Val AUROC | Last Val Loss | Run Dir |
+|---|---:|---:|---|
+| vqarad | 0.43827207687748704 | 0.7297136336565018 | `experiments/rerun_mm-uncertainty-aware-fusion_vqarad` |
+| pathvqa | 0.414534592267158 | 0.7263802886009216 | `experiments/rerun_mm-uncertainty-aware-fusion_pathvqa` |
+| mimic | 0.41775229997162655 | 0.6841395236551762 | `experiments/rerun_mm-uncertainty-aware-fusion_mimic` |
+| rexgradient | 0.5514944113622767 | 0.7174137197434902 | `experiments/rerun_mm-uncertainty-aware-fusion_rexgradient` |
+
+Raw CSV: `experiments/rerun_mm-uncertainty-aware-fusion_all_datasets.csv`
