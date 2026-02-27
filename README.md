@@ -185,3 +185,16 @@ If needed, we can next add:
 - evaluation script for test split
 - experiment registry (CSV/JSONL)
 - optional Weights & Biases logging
+
+## 12) Sequential Re-run (All Datasets, 1-epoch quick benchmark)
+
+Runs executed one-by-one on GPU to avoid overload.
+
+| Dataset | Best Val AUROC | Last Val Loss | Run Dir |
+|---|---:|---:|---|
+| vqarad | 0.7672865690175824 | 0.04653662405326031 | `experiments/rerun_masked-modality-training_vqarad` |
+| pathvqa | 0.39606288726342137 | 0.10858893976546824 | `experiments/rerun_masked-modality-training_pathvqa` |
+| mimic | 0.5023054906055746 | 0.30857680924236774 | `experiments/rerun_masked-modality-training_mimic` |
+| rexgradient | 0.5101877587943735 | 0.41772942803800106 | `experiments/rerun_masked-modality-training_rexgradient` |
+
+Raw CSV: `experiments/rerun_masked-modality-training_all_datasets.csv`
