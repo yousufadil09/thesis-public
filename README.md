@@ -217,3 +217,17 @@ Raw CSV: `experiments/rerun_mm-modality-dropout_all_datasets.csv`
 | rexgradient | drop30_all_modalities | 0.5869129747841887 | 0.4133431017398834 |
 
 Configs: `no_dropout`, `drop30_text_image`, `drop30_all_modalities` (includes structured modality drop).
+
+## 13) Full-scale sequential experiments (all datasets, one-by-one GPU queue)
+
+- Approach used on this branch: **Modality dropout**
+- Training plan: **10 epochs**, full train/val splits (no sample caps), sequential GPU runs
+
+| Dataset | Best Val AUROC | Last Val Loss | Run Dir |
+|---|---:|---:|---|
+| vqarad | 0.979903303271873 | 0.02421256495804033 | `experiments/fullscale_mm-modality-dropout_vqarad` |
+| pathvqa | 0.7717731400680135 | 0.06448478609323502 | `experiments/fullscale_mm-modality-dropout_pathvqa` |
+| mimic | 0.6973541684846617 | 0.1965760994412585 | `experiments/fullscale_mm-modality-dropout_mimic` |
+| rexgradient | 0.8246623977220264 | 0.15575255512421626 | `experiments/fullscale_mm-modality-dropout_rexgradient` |
+
+Raw CSV: `experiments/fullscale_mm-modality-dropout_all_datasets.csv`
