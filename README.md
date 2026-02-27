@@ -190,3 +190,17 @@ If needed, we can next add:
 
 Comprehensive one-by-one GPU reruns for approach branches are tracked in:
 - `experiments/rerun_all_branches_all_datasets.csv`
+
+## 13) Full-scale sequential experiments (all datasets, one-by-one GPU queue)
+
+- Approach used on this branch: **IRENE baseline (train_irene.py)**
+- Training plan: **10 epochs**, full train/val splits (no sample caps), sequential GPU runs
+
+| Dataset | Best Val AUROC | Last Val Loss | Run Dir |
+|---|---:|---:|---|
+| vqarad | 0.9867 | 0.0226 | `experiments/fullscale_vqarad-pathvqa-run1_vqarad` |
+| pathvqa | 0.8168 | 0.0688 | `experiments/fullscale_vqarad-pathvqa-run1_pathvqa` |
+| mimic | 0.7382 | 0.1784 | `experiments/fullscale_vqarad-pathvqa-run1_mimic` |
+| rexgradient | 0.8948 | 0.1319 | `experiments/fullscale_vqarad-pathvqa-run1_rexgradient` |
+
+Raw CSV: `experiments/fullscale_vqarad-pathvqa-run1_all_datasets.csv`
