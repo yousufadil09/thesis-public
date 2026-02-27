@@ -198,3 +198,17 @@ Runs executed one-by-one on GPU to avoid overload.
 | rexgradient | 0.5101877587943735 | 0.41772942803800106 | `experiments/rerun_masked-modality-training_rexgradient` |
 
 Raw CSV: `experiments/rerun_masked-modality-training_all_datasets.csv`
+
+## 13) Full-scale sequential experiments (all datasets, one-by-one GPU queue)
+
+- Approach used on this branch: **Masked modality training**
+- Training plan: **10 epochs**, full train/val splits (no sample caps), sequential GPU runs
+
+| Dataset | Best Val AUROC | Last Val Loss | Run Dir |
+|---|---:|---:|---|
+| vqarad | 0.9138596705450022 | 0.025999823283842382 | `experiments/fullscale_masked-modality-training_vqarad` |
+| pathvqa | 0.5517823002528291 | 0.06004824366886169 | `experiments/fullscale_masked-modality-training_pathvqa` |
+| mimic | 0.7130318401261266 | 0.19064836873265797 | `experiments/fullscale_masked-modality-training_mimic` |
+| rexgradient | 0.7935120919301952 | 0.15654247601009058 | `experiments/fullscale_masked-modality-training_rexgradient` |
+
+Raw CSV: `experiments/fullscale_masked-modality-training_all_datasets.csv`
