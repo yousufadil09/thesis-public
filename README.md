@@ -185,3 +185,16 @@ If needed, we can next add:
 - evaluation script for test split
 - experiment registry (CSV/JSONL)
 - optional Weights & Biases logging
+
+## 12) Sequential Re-run (All Datasets, 1-epoch quick benchmark)
+
+Runs executed one-by-one on GPU to avoid overload.
+
+| Dataset | Best Val AUROC | Last Val Loss | Run Dir |
+|---|---:|---:|---|
+| vqarad | 0.7481866550955324 | 0.04742527491180226 | `experiments/rerun_mm-generative-imputation_vqarad` |
+| pathvqa | 0.44184225510848796 | 0.11486959015019238 | `experiments/rerun_mm-generative-imputation_pathvqa` |
+| mimic | 0.5007568929475349 | 0.3432758590206504 | `experiments/rerun_mm-generative-imputation_mimic` |
+| rexgradient | 0.5832681066069455 | 0.43673789501190186 | `experiments/rerun_mm-generative-imputation_rexgradient` |
+
+Raw CSV: `experiments/rerun_mm-generative-imputation_all_datasets.csv`
