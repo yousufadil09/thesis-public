@@ -198,3 +198,17 @@ Runs executed one-by-one on GPU to avoid overload.
 | rexgradient | 0.5049292155212511 | 1.2974725030362606 | `experiments/rerun_mm-cross-modal-distillation_rexgradient` |
 
 Raw CSV: `experiments/rerun_mm-cross-modal-distillation_all_datasets.csv`
+
+## 13) Full-scale sequential experiments (all datasets, one-by-one GPU queue)
+
+- Approach used on this branch: **Cross-modal distillation**
+- Training plan: **10 epochs**, full train/val splits (no sample caps), sequential GPU runs
+
+| Dataset | Best Val AUROC | Last Val Loss | Run Dir |
+|---|---:|---:|---|
+| vqarad | 0.9796256563225008 | 0.23636217590640574 | `experiments/fullscale_mm-cross-modal-distillation_vqarad` |
+| pathvqa | 0.7711769843072875 | 0.2322104498744011 | `experiments/fullscale_mm-cross-modal-distillation_pathvqa` |
+| mimic | 0.6750831261365816 | 0.777813679800776 | `experiments/fullscale_mm-cross-modal-distillation_mimic` |
+| rexgradient | 0.8837413370536062 | 0.4808811763089574 | `experiments/fullscale_mm-cross-modal-distillation_rexgradient` |
+
+Raw CSV: `experiments/fullscale_mm-cross-modal-distillation_all_datasets.csv`
