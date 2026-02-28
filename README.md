@@ -198,3 +198,17 @@ Runs executed one-by-one on GPU to avoid overload.
 | rexgradient | 0.5514944113622767 | 0.7174137197434902 | `experiments/rerun_mm-uncertainty-aware-fusion_rexgradient` |
 
 Raw CSV: `experiments/rerun_mm-uncertainty-aware-fusion_all_datasets.csv`
+
+## 13) Full-scale sequential experiments (all datasets, one-by-one GPU queue)
+
+- Approach used on this branch: **Uncertainty-aware fusion**
+- Training plan: **10 epochs**, full train/val splits (no sample caps), sequential GPU runs
+
+| Dataset | Best Val AUROC | Last Val Loss | Run Dir |
+|---|---:|---:|---|
+| vqarad | 0.23182357353428576 | 0.0442224828635945 | `experiments/fullscale_mm-uncertainty-aware-fusion_vqarad` |
+| pathvqa | 0.3879161986937507 | 0.09577144611626863 | `experiments/fullscale_mm-uncertainty-aware-fusion_pathvqa` |
+| mimic | 0.637535121160369 | 0.30085165825432647 | `experiments/fullscale_mm-uncertainty-aware-fusion_mimic` |
+| rexgradient | 0.6381494985630249 | 0.3475411073890275 | `experiments/fullscale_mm-uncertainty-aware-fusion_rexgradient` |
+
+Raw CSV: `experiments/fullscale_mm-uncertainty-aware-fusion_all_datasets.csv`
