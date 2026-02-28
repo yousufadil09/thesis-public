@@ -231,3 +231,22 @@ Configs: `no_dropout`, `drop30_text_image`, `drop30_all_modalities` (includes st
 | rexgradient | 0.8246623977220264 | 0.15575255512421626 | `experiments/fullscale_mm-modality-dropout_rexgradient` |
 
 Raw CSV: `experiments/fullscale_mm-modality-dropout_all_datasets.csv`
+
+### Modality importance (full-scale ablation)
+
+| Dataset | Config | Best Val AUROC | Last Val Loss |
+|---|---|---:|---:|
+| vqarad | no_dropout | 0.984710520348178 | 0.02267229789867997 |
+| vqarad | drop30_text_image | 0.979903303271873 | 0.02421256495804033 |
+| vqarad | drop30_all_modalities | 0.9437016298312023 | 0.022075969616279882 |
+| pathvqa | no_dropout | 0.8088488341221833 | 0.050293902482371776 |
+| pathvqa | drop30_text_image | 0.7717731400680135 | 0.06448478609323502 |
+| pathvqa | drop30_all_modalities | 0.6334815797128457 | 0.06570372098591179 |
+| mimic | no_dropout | 0.7459067526731019 | 0.1855771552079809 |
+| mimic | drop30_text_image | 0.6973541684846617 | 0.1965760994412585 |
+| mimic | drop30_all_modalities | 0.7168449532238559 | 0.19878798513533827 |
+| rexgradient | no_dropout | 0.8762762726562893 | 0.1333328164322023 |
+| rexgradient | drop30_text_image | 0.8246623977220264 | 0.15575255512421626 |
+| rexgradient | drop30_all_modalities | 0.8650334598158032 | 0.14020011200943214 |
+
+Raw CSV: `experiments/fullscale_modality_ablation_all_datasets.csv`
