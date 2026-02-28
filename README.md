@@ -198,3 +198,17 @@ Runs executed one-by-one on GPU to avoid overload.
 | rexgradient | 0.5657199310253401 | 0.44572843611240387 | `experiments/rerun_mm-missing-tokens-presence-mask_rexgradient` |
 
 Raw CSV: `experiments/rerun_mm-missing-tokens-presence-mask_all_datasets.csv`
+
+## 13) Full-scale sequential experiments (all datasets, one-by-one GPU queue)
+
+- Approach used on this branch: **Missing tokens + presence masks**
+- Training plan: **10 epochs**, full train/val splits (no sample caps), sequential GPU runs
+
+| Dataset | Best Val AUROC | Last Val Loss | Run Dir |
+|---|---:|---:|---|
+| vqarad | 0.8683815363325018 | 0.04058407027931774 | `experiments/fullscale_mm-missing-tokens-presence-mask_vqarad` |
+| pathvqa | 0.49021882730429917 | 0.09176399588584899 | `experiments/fullscale_mm-missing-tokens-presence-mask_pathvqa` |
+| mimic | 0.535673768897805 | 0.303275250656876 | `experiments/fullscale_mm-missing-tokens-presence-mask_mimic` |
+| rexgradient | 0.6538593179447512 | 0.36074293998187174 | `experiments/fullscale_mm-missing-tokens-presence-mask_rexgradient` |
+
+Raw CSV: `experiments/fullscale_mm-missing-tokens-presence-mask_all_datasets.csv`
