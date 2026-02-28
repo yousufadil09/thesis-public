@@ -198,3 +198,17 @@ Runs executed one-by-one on GPU to avoid overload.
 | rexgradient | 0.5832681066069455 | 0.43673789501190186 | `experiments/rerun_mm-generative-imputation_rexgradient` |
 
 Raw CSV: `experiments/rerun_mm-generative-imputation_all_datasets.csv`
+
+## 13) Full-scale sequential experiments (all datasets, one-by-one GPU queue)
+
+- Approach used on this branch: **Generative imputation**
+- Training plan: **10 epochs**, full train/val splits (no sample caps), sequential GPU runs
+
+| Dataset | Best Val AUROC | Last Val Loss | Run Dir |
+|---|---:|---:|---|
+| vqarad | 0.8326224989969822 | 0.03545892085222637 | `experiments/fullscale_mm-generative-imputation_vqarad` |
+| pathvqa | 0.4980397243461464 | 0.09724103443324567 | `experiments/fullscale_mm-generative-imputation_pathvqa` |
+| mimic | 0.5667253727033331 | 0.3062301915205881 | `experiments/fullscale_mm-generative-imputation_mimic` |
+| rexgradient | 0.6515322975092412 | 0.36781240526787534 | `experiments/fullscale_mm-generative-imputation_rexgradient` |
+
+Raw CSV: `experiments/fullscale_mm-generative-imputation_all_datasets.csv`
