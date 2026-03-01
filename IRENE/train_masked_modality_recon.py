@@ -129,10 +129,7 @@ class MaskedModalityAug(nn.Module):
         denom = (m_img + m_txt + m_str).clamp_min(1.0)
         recon_loss = ((li + lt + ls) / denom).mean()
 
-        mask_I = (1 - m_img).view(-1, 1, 1)
-        mask_T = (1 - m_txt).view(-1, 1, 1)
-
-        return imgs_m, cc_m, lab_m, age_m, sex_m, mask_I, mask_T, recon_loss
+        return imgs_m, cc_m, lab_m, age_m, sex_m, recon_loss
 
 
 @torch.no_grad()
@@ -224,12 +221,12 @@ def main():
             sex = demo[:, :, 1].view(-1, 1, 1)
             age = demo[:, :, 0].view(-1, 1, 1)
 
-            imgs_m, cc_m, lab_m, age_m, sex_m, mask_I, mask_T, recon_loss = masker.apply(
+            imgs_m, cc_m, lab_m, age_m, sex_m, recon_loss = masker.apply(
                 imgs, cc, lab, age, sex, p=args.mask_p
             )
 
             with autocast(device_type='cuda', enabled=args.amp and device.type == 'cuda'):
-                cls_loss = model(imgs_m, cc_m, lab_m, sex_m, age_m, labels, mask_I=mask_I, mask_T=mask_T)
+                cls_loss = model(imgs_m, cc_m, lab_m, sex_m, age_m, labels)
                 loss = cls_loss + args.recon_w * recon_loss
 
             optimizer.zero_grad(set_to_none=True)
