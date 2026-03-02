@@ -1,0 +1,66 @@
+from __future__ import print_function, division
+import argparse,csv,os,pickle,random
+from pathlib import Path
+import numpy as np, torch
+import torch.nn as nn
+from torch.utils.data import Dataset, DataLoader
+from torch.amp import autocast, GradScaler
+from torchvision import transforms
+from PIL import Image
+from sklearn.metrics import roc_auc_score
+from models.modeling_irene import IRENE, CONFIGS
+
+def seed(s=42): random.seed(s); np.random.seed(s); torch.manual_seed(s); torch.cuda.manual_seed_all(s)
+class DS(Dataset):
+    def __init__(self,pkl,img,tx): self.d=pickle.load(open(pkl,'rb')); self.k=list(self.d.keys()); self.img=img; self.tx=tx
+    def __len__(self): return len(self.k)
+    def __getitem__(self,i):
+        k=self.k[i]; r=self.d[k]; im=self.tx(Image.open(os.path.join(self.img,f"{k}.png")).convert('RGB'))
+        return im,torch.tensor(np.asarray(r['label'],np.float32)),torch.tensor(np.asarray(r['pdesc'],np.float32)),torch.tensor(np.asarray(r['bics'],np.float32)),torch.tensor(np.asarray(r['bts'],np.float32))
+
+def mean_auc(y,p):
+    y,p=y.cpu().numpy(),p.cpu().numpy(); z=[]
+    for i in range(y.shape[1]):
+        if len(np.unique(y[:,i]))>1: z.append(roc_auc_score(y[:,i],p[:,i]))
+    return float(np.mean(z)) if z else float('nan')
+@torch.no_grad()
+def eval_model(m,dl,dev,use_amp=False):
+    m.eval(); ys=[];ps=[];ls=[]
+    for im,y,cc,demo,lab in dl:
+        im,y,cc,demo,lab=im.to(dev),y.to(dev),cc.to(dev).float(),demo.to(dev).float(),lab.to(dev).float(); cc=cc.view(-1,40,cc.shape[-1]); demo=demo.view(-1,1,demo.shape[-1]); lab=lab.view(-1,lab.shape[-1],1)
+        sex=demo[:,:,1].view(-1,1,1); age=demo[:,:,0].view(-1,1,1)
+        with autocast(device_type='cuda',enabled=use_amp and dev.type=='cuda'):
+            l=m(im,cc,lab,sex,age,y); logits,_,_=m(im,cc,lab,sex,age)
+        ys.append(y); ps.append(torch.sigmoid(logits)); ls.append(l.item())
+    return float(np.mean(ls)), mean_auc(torch.cat(ys),torch.cat(ps))
+
+def run(a):
+    seed(a.seed); dev=torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+    tx=transforms.Compose([transforms.Resize(256),transforms.CenterCrop(224),transforms.ToTensor()])
+    tr,va=DS(a.train_pkl,a.img_dir,tx),DS(a.val_pkl,a.img_dir,tx)
+    trl=DataLoader(tr,batch_size=a.batch,shuffle=True,num_workers=a.num_workers,pin_memory=True); vl=DataLoader(va,batch_size=a.batch,shuffle=False,num_workers=a.num_workers,pin_memory=True)
+    m=IRENE(CONFIGS['IRENE'],224,zero_head=True,num_classes=int(tr[0][1].shape[0])).to(dev)
+    opt=torch.optim.AdamW(m.parameters(),lr=a.lr,weight_decay=0.01); sc=GradScaler('cuda',enabled=a.amp and dev.type=='cuda'); kld=nn.KLDivLoss(reduction='batchmean')
+    out=Path(a.out_dir); out.mkdir(parents=True,exist_ok=True); rows=[]; best=-1; bestp=out/'best_model.pth'
+    for e in range(1,a.epochs+1):
+        m.train(); tl=[]
+        miss_p=min(0.95, a.miss_start + (e-1)*(a.miss_end-a.miss_start)/max(1,a.epochs-1))
+        for im,y,cc,demo,lab in trl:
+            im,y,cc,demo,lab=im.to(dev),y.to(dev),cc.to(dev).float(),demo.to(dev).float(),lab.to(dev).float(); cc=cc.view(-1,40,cc.shape[-1]); demo=demo.view(-1,1,demo.shape[-1]); lab=lab.view(-1,lab.shape[-1],1)
+            sex=demo[:,:,1].view(-1,1,1); age=demo[:,:,0].view(-1,1,1)
+            b=im.size(0); miss=(torch.rand(b,3,device=dev)<miss_p).float()
+            im_m=im*(1-miss[:,0].view(-1,1,1,1)); cc_m=cc*(1-miss[:,1].view(-1,1,1)); lab_m=lab*(1-miss[:,2].view(-1,1,1)); sex_m=sex*(1-miss[:,2].view(-1,1,1)); age_m=age*(1-miss[:,2].view(-1,1,1))
+            with autocast(device_type='cuda',enabled=a.amp and dev.type=='cuda'):
+                cls=m(im_m,cc_m,lab_m,sex_m,age_m,y)
+                lf,_,_=m(im,cc,lab,sex,age)
+                lp,_,_=m(im_m,cc_m,lab_m,sex_m,age_m)
+                cons=kld(torch.log_softmax(lp,dim=1),torch.softmax(lf.detach(),dim=1))
+                loss=cls + a.meta_w*cons
+            opt.zero_grad(set_to_none=True); sc.scale(loss).backward(); sc.step(opt); sc.update(); tl.append(loss.item())
+        vloss,vauc=eval_model(m,vl,dev,use_amp=a.amp); row={'epoch':e,'train_loss':float(np.mean(tl)),'val_loss':vloss,'val_auc':vauc,'miss_p':miss_p}; rows.append(row); print(row)
+        if np.isfinite(vauc) and vauc>best: best=vauc; torch.save({'model':m.state_dict(),'epoch':e,'val_auc':vauc},bestp)
+    with open(out/'metrics.csv','w',newline='') as f: w=csv.DictWriter(f,fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
+    with open(a.summary_csv,'w',newline='') as f:
+        w=csv.DictWriter(f,fieldnames=['technique','dataset','epochs','best_val_auc','last_val_loss','checkpoint']); w.writeheader(); w.writerow({'technique':'smil_style_severe_missingness','dataset':Path(a.train_pkl).stem.replace('_train',''),'epochs':a.epochs,'best_val_auc':max(r['val_auc'] for r in rows),'last_val_loss':rows[-1]['val_loss'],'checkpoint':str(bestp)})
+if __name__=='__main__':
+    p=argparse.ArgumentParser(); p.add_argument('--train_pkl',required=True); p.add_argument('--val_pkl',required=True); p.add_argument('--img_dir',required=True); p.add_argument('--out_dir',required=True); p.add_argument('--summary_csv',required=True); p.add_argument('--epochs',type=int,default=10); p.add_argument('--batch',type=int,default=12); p.add_argument('--lr',type=float,default=3e-5); p.add_argument('--miss_start',type=float,default=0.5); p.add_argument('--miss_end',type=float,default=0.9); p.add_argument('--meta_w',type=float,default=0.3); p.add_argument('--num_workers',type=int,default=4); p.add_argument('--seed',type=int,default=42); p.add_argument('--amp',action='store_true'); run(p.parse_args())
